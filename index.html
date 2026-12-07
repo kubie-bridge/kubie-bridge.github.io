@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kubie-Bridge | KSU Senior Project</title>
+  <meta name="description" content="Kubie-Bridge turns a plain Python training script into one Kubeflow can run. A Kennesaw State University senior project.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Montserrat:wght@500;700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- KSU banner and menu: the only parts styled after kennesaw.edu -->
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="https://www.kennesaw.edu/">
+        <img src="assets/ksu-logo-white.svg" alt="Kennesaw State University" width="206" height="53">
+        <span class="brand-sub">College of Computing and Software Engineering</span>
+      </a>
+      <p class="header-note">Senior Project<br>Fall 2026</p>
+    </div>
+  </header>
+
+  <nav class="topnav" aria-label="Sections">
+    <div class="wrap">
+      <ul>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#what-it-does">What It Does</a></li>
+        <li><a href="#how-it-works">How It Works</a></li>
+        <li><a href="#architecture">Architecture</a></li>
+        <li><a href="#screenshots">Screenshots</a></li>
+        <li><a href="#team">Team</a></li>
+        <li><a href="https://github.com/indy5lg/kf-agent">Source Code</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero" id="overview">
+      <div class="wrap">
+        <h1>Kubie-Bridge</h1>
+        <p class="lede">Your Python training script, ready for Kubeflow. Upload the script you already have, and an AI agent rewrites only the lines that read and write files, so Kubeflow can run it with its own data and storage.</p>
+        <p><a class="button" href="https://github.com/indy5lg/kf-agent">View the code on GitHub</a></p>
+
+        <div class="bridge" id="bridge">
+          <figure class="script">
+            <figcaption>train_mnist.py</figcaption>
+<pre><code><span class="c"># hyperparameters</span>
+batch_size = 64
+learning_rate = 0.001
+
+test_dataset = torchvision.datasets.MNIST(
+    root=<span class="edit e1"><del>'./data'</del><ins>args.dataset_dir</ins></span>,
+    train=False, transform=transform)
+
+<span class="c"># ...training loop unchanged...</span>
+
+export_path = <span class="edit e2"><del>"./model/model.pth"</del><ins>args.model_path</ins></span>
+torch.save(model.state_dict(), export_path)</code></pre>
+          </figure>
+
+          <div class="flags">
+            <h2>New arguments</h2>
+            <table>
+              <thead><tr><th scope="col">Argument</th><th scope="col">Used to</th><th scope="col">Replaces</th></tr></thead>
+              <tbody>
+                <tr class="f1"><td><code>--dataset-dir</code></td><td>Read the dataset</td><td><code>./data</code></td></tr>
+                <tr class="f2"><td><code>--model-path</code></td><td>Save the model</td><td><code>./model/model.pth</code></td></tr>
+              </tbody>
+            </table>
+            <p class="flags-note">Kubeflow passes these in when it runs the script. Everything else in the file stays exactly as you wrote it.</p>
+            <button type="button" class="replay" id="replay">Replay the change</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="what-it-does">
+      <div class="wrap">
+        <h2>What the agent does</h2>
+        <p class="intro">Kubeflow can train models at scale, but it expects pipeline code and data in its own storage. Most people who train models have a script that works on their laptop. Kubie-Bridge closes that gap without asking them to learn Kubeflow.</p>
+        <div class="lists">
+          <div>
+            <h3>Changes</h3>
+            <ul>
+              <li>Finds hard-coded paths the script reads from or writes to</li>
+              <li>Turns each one into a command-line argument</li>
+              <li>Lists the packages the script needs</li>
+              <li>Shows every edit as a diff you can review</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Leaves alone</h3>
+            <ul>
+              <li>The model and the training loop</li>
+              <li>Hyperparameters like batch size and learning rate</li>
+              <li>Any code that doesn't touch files</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tint" id="how-it-works">
+      <div class="wrap">
+        <h2>How it works</h2>
+        <ol class="steps">
+          <li><h3>Sign in and name a project</h3><p>Your scripts are kept under your account and project.</p></li>
+          <li><h3>Upload your script</h3><p>Drop in a <code>.py</code> file. It's stored in the cluster's SeaweedFS object store.</p></li>
+          <li><h3>Choose Convert</h3><p>The agent rewrites the file paths. Explain and hyperparameter suggestions are being built next.</p></li>
+          <li><h3>Review the result</h3><p>Progress shows while it works. Then you get the diff, the new arguments and the converted script.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="architecture">
+      <div class="wrap">
+        <h2>Architecture</h2>
+        <div class="arch">
+          <div class="zone">
+            <h3>Your browser</h3>
+            <p class="node"><strong>Web app</strong>Next.js</p>
+          </div>
+          <div class="link" aria-hidden="true"></div>
+          <div class="zone">
+            <h3>Kubie-Bridge server</h3>
+            <p class="node"><strong>API</strong>FastAPI</p>
+            <p class="node"><strong>Database</strong>PostgreSQL</p>
+          </div>
+          <div class="link" aria-hidden="true"></div>
+          <div class="zone ksu">
+            <h3>KSU data center</h3>
+            <p class="node"><strong>Agent</strong>LangGraph with a local model on Ollama</p>
+            <p class="node"><strong>Kubeflow Pipelines</strong>Runs the training job</p>
+            <p class="node"><strong>SeaweedFS</strong>Stores scripts and outputs</p>
+          </div>
+        </div>
+        <p class="arch-note">The language model is meant to run on KSU hardware so uploaded scripts stay at the university. Ollama on the KSU server is still being set up.</p>
+      </div>
+    </section>
+
+    <section class="section tint" id="screenshots">
+      <div class="wrap">
+        <h2>Screenshots</h2>
+        <div class="shots">
+          <figure><img src="assets/3-kubeflow-run.png" alt="A Kubie-Bridge run in the Kubeflow Pipelines dashboard" loading="lazy"><figcaption>A run started from Kubie-Bridge, open in the Kubeflow Pipelines dashboard</figcaption></figure>
+          <figure><img src="assets/merged-1-chat.png" alt="Upload page with project name, drop zone and actions" loading="lazy"><figcaption>Upload a script and choose an action</figcaption></figure>
+          <figure><img src="assets/merged-4-running.png" alt="A run in progress with a progress bar" loading="lazy"><figcaption>Progress while the run works</figcaption></figure>
+          <figure><img src="assets/merged-5-succeeded.png" alt="A finished run showing its result" loading="lazy"><figcaption>The result when it finishes</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="team">
+      <div class="wrap">
+        <h2>Team</h2>
+        <ul class="team">
+          <li>Elvin Pineda</li>
+          <li>Santiago Acosta Rodriguez</li>
+          <li>Andres Ferrer</li>
+          <li>Keaton Surfield</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <p class="footer-name">Kubie-Bridge</p>
+        <p>A senior project by students in the College of Computing and Software Engineering at Kennesaw State University, Fall 2026.</p>
+        <p class="disclaimer">This is a student project site, not an official Kennesaw State University website.</p>
+      </div>
+      <ul>
+        <li><a href="https://github.com/indy5lg/kf-agent">Source code</a></li>
+        <li><a href="https://www.kubeflow.org/">Kubeflow</a></li>
+        <li><a href="https://www.langchain.com/langgraph">LangGraph</a></li>
+        <li><a href="https://www.kennesaw.edu/ccse/">KSU College of Computing</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script>
+    // Restart the hero's rewrite animation when the visitor asks to see it again.
+    document.getElementById("replay").addEventListener("click", function () {
+      var bridge = document.getElementById("bridge");
+      bridge.classList.remove("play");
+      void bridge.offsetWidth;
+      bridge.classList.add("play");
+    });
+    document.getElementById("bridge").classList.add("play");
+  </script>
+</body>
+</html>
