@@ -173,3 +173,5 @@ h3 { font-size: 1.15rem; font-weight: 700; }
   .steps, .shots, .team { grid-template-columns: 1fr; }
   .footer-inner { flex-direction: column; }
 }
+
+.demo { display: block; width: 100%; height: auto; max-width: 1080px; border: 1.5px solid var(--ink); border-radius: 6px; background: #000; }
