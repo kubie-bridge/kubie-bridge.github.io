@@ -41,7 +41,7 @@
     <section class="hero" id="overview">
       <div class="wrap">
         <h1>Kubie-Bridge</h1>
-        <p class="lede">Kubeflow can train machine learning models at scale, but using it means learning Kubernetes, containers and the Kubeflow SDK first. Kubie-Bridge lets students and researchers skip that: upload the Python training script you already have, and a LangGraph agent prepares it for Kubeflow, packages it in a container and submits it as a pipeline run you can watch.</p>
+        <p class="lede">Kubeflow can train machine learning models at scale, but using it means learning Kubernetes, containers and the Kubeflow SDK first. Kubie-Bridge lets students and researchers skip that: upload the Python training script you already have, and a LangGraph agent prepares it for Kubeflow and packages it in a container, ready to run as a pipeline.</p>
         <p><a class="button" href="https://github.com/indy5lg/kf-agent">View the code on GitHub</a></p>
 
         <div class="bridge" id="bridge">
@@ -85,7 +85,7 @@ torch.save(model.state_dict(), export_path)</code></pre>
           <li><h3>Upload</h3><p>Sign in, name a project and drop in a <code>.py</code> file. The script is stored in the cluster's SeaweedFS object store under your account.</p></li>
           <li><h3>Refactor</h3><p>The agent turns hard-coded paths, dataset downloads and hyperparameters into <code>argparse</code> arguments, then checks the result before accepting it.</p></li>
           <li><h3>Package</h3><p>It maps the script's imports to PyPI packages, writes <code>requirements.txt</code> and a Dockerfile, and builds and pushes a container image.</p></li>
-          <li><h3>Run</h3><p>It wraps the image as a Kubeflow Pipelines component, compiles the pipeline, submits the run and gives you a link to monitor it.</p></li>
+          <li><h3>Run</h3><p>It wraps the image as a Kubeflow Pipelines component and compiles the pipeline, so it's ready to run on Kubeflow.</p></li>
         </ol>
       </div>
     </section>
@@ -93,7 +93,7 @@ torch.save(model.state_dict(), export_path)</code></pre>
     <section class="section" id="status">
       <div class="wrap">
         <h2>Where the project stands</h2>
-        <p class="intro">As of December 7, 2026 we estimate the project is about 80% complete, based on our 22 test cases: 17 pass, 2 are partly verified and 3 are blocked. Each part below has been built and tested on its own. The complete path from a raw script to a real Kubeflow run isn't connected yet.</p>
+        <p class="intro">As of December 7, 2026 we estimate the project is about 80% complete, based on our 22 test cases: 17 pass, 2 are partly verified and 3 are blocked. Each part below has been built and tested on its own, and we're now joining them into one workflow.</p>
         <div class="lists">
           <div>
             <h3>Working</h3>
@@ -107,13 +107,12 @@ torch.save(model.state_dict(), export_path)</code></pre>
             </ul>
           </div>
           <div>
-            <h3>Still to do</h3>
+            <h3>In progress</h3>
             <ul>
-              <li>Connect the agent to the web app</li>
-              <li>Generate the Kubeflow component and pipeline</li>
-              <li>Run the agent's container image on Kubeflow</li>
-              <li>Show the Kubeflow run link</li>
-              <li>Test the whole workflow end to end</li>
+              <li>Connecting the agent to the web app</li>
+              <li>Generating the Kubeflow component and pipeline</li>
+              <li>Starting runs and showing the run link from the app</li>
+              <li>Testing the whole workflow end to end</li>
             </ul>
           </div>
         </div>
