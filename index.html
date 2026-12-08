@@ -124,10 +124,11 @@ torch.save(model.state_dict(), export_path)</code></pre>
       <div class="wrap">
         <h2>Demo</h2>
         <p class="intro">A walkthrough of Kubie-Bridge: creating an account, uploading a training script, preparing it for Kubeflow and opening the result in the Kubeflow dashboard.</p>
-        <video class="demo" controls preload="metadata" poster="assets/demo-poster.jpg" width="1920" height="1080">
+        <video class="demo" id="demo-video" controls preload="metadata" poster="assets/demo-poster.jpg" width="1920" height="1080">
           <source src="assets/kubie_bridge_demo.mp4" type="video/mp4">
           Your browser can't play this video. <a href="assets/kubie_bridge_demo.mp4">Download the demo (MP4, 35 MB)</a>.
         </video>
+        <button type="button" class="fullscreen" id="fullscreen">Watch full screen</button>
       </div>
     </section>
 
@@ -221,6 +222,14 @@ torch.save(model.state_dict(), export_path)</code></pre>
       bridge.classList.add("play");
     });
     document.getElementById("bridge").classList.add("play");
+
+    // Open the demo full screen; iPhone Safari only supports its own video player API.
+    document.getElementById("fullscreen").addEventListener("click", function () {
+      var video = document.getElementById("demo-video");
+      if (video.requestFullscreen) video.requestFullscreen();
+      else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+      video.play();
+    });
   </script>
 </body>
 </html>
